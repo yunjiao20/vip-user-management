@@ -185,6 +185,8 @@ def search_page():
                                         # 末尾)之间的所有内容
     def search():
         '''搜索，当按下‘搜索’按钮时开始获取输入框信息搜索并更新列表框'''
+        update_listbox([])    # 清空列表框
+      
         page_s_all_entry_data = get_all_entry_data()
 
         logger.info('# 搜索信息 - [号码: "%s", 姓名: "%s", 添加时间: "%s", 备注: "%s"]',
@@ -212,7 +214,6 @@ def search_page():
                 update_listbox(show_in_listbox)    # 更新列表框
             else:  # 没有符合条件的信息，提示用户
                 page_s_prompt_msg.set('没有符合条件的项')
-                update_listbox([])    # 清空列表框
 
     def get_all_entry_data() -> tuple[str]:
         '''获取所有输入框的数据（均是str型），封装在一个元组中返回
