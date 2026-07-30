@@ -16,6 +16,7 @@ port_occupy.py
 import socket
 import threading
 import time
+import logging
 
 import config
 import error
@@ -43,13 +44,19 @@ def check_and_occupy_port(host: str, port: int):
     finally:    # 释放资源
         s.close()
 
-# 创建进程对象，args传入位置参数
+
+logger = logging.getLogger(__name__)
+
+logger.info('\\ 创建守护线程，尝试占用端口%s', config.project_config['占用端口'])
+# 创建线程对象，args传入位置参数
 thread = threading.Thread(target=check_and_occupy_port,
-                     args=('localhost', config.config_msg['占用端口']))
+                     args=('localhost', config.project_config['占用端口']))
 thread.daemon = True   # 设为守护线程，以仅在程序生命周期内执行
 thread.start()    # 运行进程
 
 
 time.sleep(.5)    # 暂停0.5秒，给线程充足的时间报错并终止
 if not thread.is_alive():  # 线程仍在运行thread.is_alive()返回True，线程终止返回False
-    raise error.PortIsOccupied(f'端口{config.config_msg["占用端口"]}已被占用')
+    logger.error('    ! 端口%s已被占用', config.project_config['占用端口'])
+    raise error.PortIsOccupied(f'端口{config.project_config["占用端口"]}已被占用')
+logger.info('    \\ 占用端口%s的守护线程成功存活', config.project_config['占用端口'])

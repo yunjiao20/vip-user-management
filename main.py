@@ -3,10 +3,8 @@
 main.py
 '''
 from tkinter import messagebox
-from sys import exit
 import logging
 
-import config
 import error
 
 
@@ -17,7 +15,7 @@ def main():
         import port_occupy
     except error.PortIsOccupied as e:  # 使用一个弹窗向用户提示信息
         messagebox.showwarning('端口被占用', f'此程序已经有一个实例正在运行\n\n检测到端\
-口{config.config_msg['占用端口']}已经被占用，如果你设置的"占用端口"大于或等于9000，那\
+口{port_occupy.config.project_config['占用端口']}已经被占用，如果你设置的"占用端口"大于或等于9000，那\
 么很有可能此程序己经有一个实例正在运行。如果你确定此程序没有运行，那么可能是有其他程序\
 使用了这个端口。请修改congfig.txt文件中的"占用端口"，将其换成一个没有其他程序使用的端口')
         raise e    # 停止程序

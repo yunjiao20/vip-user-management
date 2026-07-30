@@ -17,13 +17,15 @@ import json
 import shutil    # 使用shutil.copy函数复制文件
 import logging
 
-from config import config_msg
+import error
+from config import project_config
 import data_conversion
+
 
 
 logger = logging.getLogger(__name__)
 
-daily_backup_filename: str = './databases_backup/daily_backup.sqlite'
+daily_backup_filename: str = './databases_backup/daily_backup.sqlite'  # 每日备份的文件名
 full_json_file : str = './databases_backup/full_backup_time.json'  # 保存上次独立备份日期的json文件
 daily_json_file: str = './databases_backup/daily_backup_time.json' # 保存每日备份的日期，确认今天是否备份了
 backup_day_in_mouth: tuple = (1, 10, 20)  # 每月的多少号要进行备份
@@ -56,11 +58,11 @@ def auto_full_backup_when_true_time(backup_day_in_mouth = backup_day_in_mouth,
     print('完整备份.........', end='', flush=True)
 
     now = time.localtime()
-    new_file = 'databases_backup/backup-{now.tm_year}_{now.tm_mon}_{now.tm_mday}.sqlite'
+    new_file = f'databases_backup/vipusers-backup_{now.tm_year}-{now.tm_mon}-{now.tm_mday}.sqlite'
 
     success = None
     try:
-        shutil.copy(config_msg['数据库地址'], new_file)
+        shutil.copy(project_config['数据库地址'], new_file)
     except Exception as e:
         print('失败')
         logger.error('完整备份失败，错误%s: %s', e.__class__.__name__, e.__str__())
@@ -88,7 +90,7 @@ def auto_daily_backup(file = daily_backup_filename, json_file = daily_json_file)
 
     success = None
     try:
-        shutil.copy(config_msg['数据库地址'], file)
+        shutil.copy(project_config['数据库地址'], file)
     except Exception as e:
         print('失败')
         logger.error('每日备份失败，错误%s: %s', e.__class__.__name__, e.__str__())
@@ -104,4 +106,87 @@ def auto_daily_backup(file = daily_backup_filename, json_file = daily_json_file)
             json.dump(
                 data_conversion.get_format_time(), f
             )
+
+
+
+def backup_to(copy_file: str,
+              to       : str) -> bool:
+    '''
+    不影响自动备份的行为，将当前使用的数据库文件复制到指定目录，成功则返回True,
+    否则报错。报错error.BackupError封装了较详细的提示信息，请直接将其返回给用户。
+    而shutil.copy其它的可能报错（如SameFileError‌、‌IsADirectoryError‌）并不常见，
+    会直接返回此报错信息
+    '''
+    logger.info('    ~ 函数backup_to()尝试备份数据库到 %s', to)
+
+    now = time.localtime()
+    new_file = f'vipusers-backup_{now.tm_year}-{now.tm_mon}-{now.tm_mday}.sqlite'
+
+    print(f'尝试复制 {project_config["数据库地址"]} 到 {to}...', end='', flush=True)
+    try:
+        shutil.copy(copy_file, f'{to}/{new_file}')
+    except FileNotFoundError as e:
+        print('失败')
+        logger.error('      - !backup_to()备份失败!错误: %s: %s', e.__class__.__name__, e.__str__())
+        raise error.BackupError('数据库文件不存在，也可能是您提供了不存在的路径')
+    except PermissionError as e:
+        print('失败')
+        logger.error('      - !backup_to()备份失败!错误: %s: %s', e.__class__.__name__, e.__str__())
+        raise error.BackupError('权限不足，如果您使用windows，也有可能是目标文件正在被其它程序使用')
+    except Exception as e:
+        print('失败')
+        logger.error('      - !backup_to()备份失败!错误: %s: %s', e.__class__.__name__, e.__str__())
+        raise e
+    else:
+        print('成功')
+        logger.info('       - 备份成功，备份地址: %s/%s', to, new_file)
+        return True
+
+def restore(backup_file: str):
+    '''接受一个参数，为一个备份文件的地址。这个备份文件将会覆盖数据库文件，而不
+    改变数据库文件的名字'''
+
+    # 检查文件是否存在
+    try:
+        with open(backup_file, mode='r'):
+            pass
+    except FileNotFoundError:
+        raise error.DatabaseFileNotFound(f'备份文件{backup_file}不存在')
+
+    # 检查文件是否是数据库文件
+    try:
+        import sqlite3
+        with sqlite3.connect(backup_file) as conn:
+            conn.execute('SELECT phone_number FROM vip_users')
+    except sqlite3.OperationalError as e:
+        raise error.ProjectBaseException(f'{path}不是合法的 vip用户数据 备份文件（sqlite3.OperationalError: {e.__str()}')
+    except sqlite3.DatabaseError:
+        raise error.DatabaseFileNotFound(f'{backup_file}不是一个数据库文件')
+
+
+    # 开始恢复，复制备份文件覆盖当前数据库文件
+    logger.info('    ~ 函数restore()尝试恢复数据库备份%s到数据库文件%s', backup_file, project_config['数据库地址'])
+    print(f'尝试恢复备份{backup_file}到数据库文件{project_config['数据库地址']}...', end='', flush=True)
+    try:
+        shutil.copy(backup_file, project_config['数据库地址'])
+    except FileNotFoundError as e:
+        print('失败')
+        logger.error('      - !恢复数据库备份失败!错误: %s: %s', e.__class__.__name__, e.__str__())
+        raise error.BackupError('数据库文件不存在，也可能是您提供了不存在的路径')
+    except PermissionError as e:
+        print('失败')
+        logger.error('      - !恢复数据库备份失败!错误: %s: %s', e.__class__.__name__, e.__str__())
+        raise error.BackupError('权限不足，如果您使用windows，也有可能是目标文件正在被其它程序使用')
+    except shutil.SameFileError as e:
+        print('失败')
+        logger.error('      - !恢复数据库备份失败!错误: %s: %s', e.__class__.__name__, e.__str__())
+        raise error.BackupError('您提供的备份文件和数据库文件是同一个文件')
+    except Exception as e:
+        print('失败')
+        logger.error('      - !恢复数据库备份失败!错误: %s: %s', e.__class__.__name__, e.__str__())
+        raise e
+    else:
+        print('成功')
+        logger.info('       - 数据库备份恢复成功')
+        return True
 

@@ -29,14 +29,16 @@ def get_phone_number_from_entry(phone_num_str: str, allow_null: bool) -> int|Non
         return None
 
     try:
-        int(phone_num_str)
+        phone_num = int(phone_num_str)
     except ValueError:
         raise error.PhoneNumberFormatError(f'电话号码{phone_num_str}包含非法字符，电话号码中只能插入空格和"-"')
 
     if len(phone_num_str) != 11:
         raise error.PhoneNumberFormatError(f'电话号码的位数必须是11位')
+    if phone_num_str[0] != '1':
+        raise error.PhoneNumberFormatError(f'中国大陆地区11位电话号码的第一位数字必须是1')
 
-    return int(phone_num_str)
+    return phone_num
 
 def phone_num_format(phone_num: int) -> str|None:
     '''将11位数字形式的电话号码改为易于阅读的字符串，用于列表框显示

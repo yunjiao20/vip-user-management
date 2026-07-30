@@ -6,7 +6,7 @@ import sqlite3
 
 
 
-def make(path):
+def make(db_path: str):
     conn = conn = sqlite3.connect(db_path)
     cur  = conn.cursor()
 
@@ -19,4 +19,5 @@ def make(path):
                 )
 
     conn.commit()  # 没有这个会不会更改
+    cur.close()
     conn.close()

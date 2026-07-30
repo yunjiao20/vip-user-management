@@ -31,7 +31,7 @@ class SQLiteConnectionPool:
             with open(db_path, mode='r'):
                 pass
         except FileNotFoundError:
-            raise error.DatabaseFileNotFound()
+            raise error.DatabaseFileNotFound(f'！数据库文件 {self.db_path} 不存在，请打开配置程序 "配置与备份" 更改设置')
 
         # 预先创建连接，放到队列中
         for _ in range(max_connection):
@@ -88,12 +88,37 @@ class SQLiteConnectionPool:
 
 
 
+
 # SQLite连接池
-logger.info('U 创建进程池')
-pool = SQLiteConnectionPool(
-                            db_path=config.config_msg['数据库地址'],
-                            max_connection=config.config_msg['连接池大小']
-                            )
+logger.info('U 创建连接池')
+
+try:
+    pool = SQLiteConnectionPool(
+                                db_path=config.project_config['数据库地址'],
+                                max_connection=config.project_config['连接池大小']
+                               )
+except error.DatabaseFileNotFound as e:    # 数据库文件不存在
+    logger.error('!U 连接池创建失败：数据库文件 %s 不存在', config.project_config['数据库地址'])
+    from tkinter import messagebox
+    messagebox.showerror('数据库文件不存在', f'{e.__class__.__name__}: {e.__str__()}')
+
+    if messagebox.askyesno('自动创建数据库文件', f'是否要尝试为您在 {config.project_config['数据库地址']} 创建数据库文件'):
+        # 如果用户需要我们自动创建数据库文件
+        logger.info('db 依用户选择，调用sql_database_maker.make()自动创建数据库文件')
+        try:
+            import sql_database_maker
+            sql_database_maker.make(config.project_config['数据库地址'])
+        except Exception as e:
+            logger.error('    !db 数据库文件创建失败%s: %s', e.__class__.__name__, e.__str__())
+            messagebox.showerror('数据库文件创建错误', f'{e.__class__.__name__}: {e.__str__()}')
+        else:
+            logger.info('db 自动创建数据库成功')
+            messagebox.showinfo('数据库文件创建成功', f'数据库文件创建成功！请重启程序')
+
+    logger.info('$ 程序终止\n')
+    from sys import exit
+    exit()    # 终止程序
+
 
 
 

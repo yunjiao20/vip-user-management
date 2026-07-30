@@ -1,0 +1,5 @@
+{
+    "数据库地址": "./databases/test_database.sqlite",
+    "占用端口": 56789,
+    "连接池大小": 5
+}

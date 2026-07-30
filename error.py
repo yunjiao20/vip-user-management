@@ -18,6 +18,7 @@ Exception
            |    |- NullPhoneNumber
            |    |- NullUserName
            |    └- DateFormatError
+           |- BackupError
            └- Tip
 '''
 
@@ -69,6 +70,10 @@ class NullUserName(DataError):
     def __init__(self, message):    super().__init__(message)
 class DateFormatError(DataError):
     '''提供的日期格式错误'''
+    def __init__(self, message):    super().__init__(message)
+
+class BackupError(ProjectBaseException):
+    '''备份时错误'''
     def __init__(self, message):    super().__init__(message)
 
 class Tip(ProjectBaseException):
