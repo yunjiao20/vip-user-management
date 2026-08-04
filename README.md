@@ -4,7 +4,10 @@
 主要功能是管理和检索VIP用户信息
   
 为了使配置尽可能简单，程序使用原生python 3.13编写，没有使用任何第
-三方库。因此，所提供的GUI界面十分简陋
+三方库。因此，所提供的GUI界面十分简陋。另外，虽然在编写时考虑了兼
+容性，但因为我没有windows电脑，所有的开发和测试在kali Linux和
+Debian Linux中的python 3.13进行。没有在windows中进行过测试。请尽量
+使用高版本python运行此程序
   
 直接克隆源码的话，程序中会包含测试时留下的测试数据。测试后全部删去
 即可
@@ -213,4 +216,126 @@
   
 ## 源文件的结构和功能
 
-仍在编写...
+下面我来介绍一下程序的结构，如果你想要阅读源码，这或许会对你有所
+帮助（虽然程序写得挺屎的）
+
+- [vip用户管理程序.py / .cmd / .sh]()
+- [配置与备份.py / .cmd /.sh]()
+  
+- [databases/]()
+- [databases_backup/]()
+- [log/]()
+- [config.json]()
+  
+- [error.py]()
+- [port_occupy.py]()
+- [backuper.py]()
+- [config.py]()
+- [sql.py]()
+- [data_conversion.py]()
+- [gui.py]()
+- [gui_backup_and_config.py]()
+
+
+
+### vip用户管理程序.py / .cmd / .sh
+
+这三个程序都仅有两三行代码，本质都是运行[main.py](#main.py)，只
+是为了帮助用户快速发现程序入口并运行程序。在**.cmd**和**.sh**程
+序无法运行时，应该使用高版本python在命令行手动运行**vip用户管理程序.py**
+
+
+### 配置与备份.py / .cmd /.sh
+
+此三个文件与上面的[vip用户管理程序.py / .cmd / .sh]()
+作用类似，不过这三个文件是用来打开配置 GUI界面 而非 管理界面。
+其本质是运行[gui_backup_and_config.py](#gui_backup_and_config.py)
+
+  
+  
+  
+### databases/
+
+存放默认vip用户数据库文件的目录
+
+
+### databases_backup/
+
+默认存放数据库备份文件的目录
+
+
+### log/
+
+存放日志文件`log.log`的目录
+
+
+### config.json
+
+存放程序的配置信息，你应该通过[配置与备份界面]()修改它
+
+  
+  
+  
+### error.py
+
+定义了程序所需的所有自定义错误，程序通过自定义错误向上传递信息
+
+
+### port_occupy.py
+
+检查端口是否被占用并占用端口，用于保证程序同时仅有一个实例运行
+  
+导入时自动自动创建一个守护线程占用端口，0.5秒后检查线程是否
+存活，如果此端口已被占用（线程死亡），则提起异常error.PortIsOccupied。
+  
+导入即运行
+
+
+### backuper.py
+
+实现备份与恢复相关的功能，包括备份、恢复、每日备份、每月1, 10, 
+20号备份
+
+
+### config.py
+
+检查配置文件`config.json`中的数据合法性，并从中获取配置信息。其
+他模块通过访问字典`config.project_config`获取配置信息。导入即运
+行
+
+
+### sql.py
+
+实现了数据库有关功能并提供了方便的接口，管理界面[gui.py](#gui.py)
+依赖其管理数据库
+  
+因为在程序设计初期计划并发使用，所以在里面写了一个简陋的连
+接池。不过最终使用[port_occupy.py](#port_occupy.py)限制了同
+时只允许一个程序实例运行，并没有起到应有的作用
+  
+提供了`sql.get_all_users_msg()`、`sql.select()`、`sql.insert()`、
+`sql.delete()`、`sql.update()`接口，给用户的提示信息通过
+[error.py](#error.py)中的自定义错误向[gui.py](#gui.py)
+传递
+
+
+### data_conversion.py
+
+数据处理模块，主要用于[gui.py](#gui.py)将输入框用户的输入处
+理成合法的信息，提示信息由自定义错误向[gui.py](#gui.py)传递。
+  
+同时，实现其他有关数据处理的行为
+
+
+### gui.py
+
+程序中最繁冗的模块，使用tkinter实现了vip用户管理的GUI界面，
+导入即运行
+
+
+### gui_backup_and_config.py
+
+使用tkinter实现了用于配置、备份、恢复的GUI界面，没有导入主
+要模块，尽可能独立运行。
+  
+导入即运行

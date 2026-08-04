@@ -14,6 +14,14 @@ import error
 import config
 
 
+
+try:  # 检查主程序是否运行
+    import port_occupy
+except error.PortIsOccupied:
+    print('端口被占用，主程序可能运行，终止')
+    import sys
+    sys.exit()
+
 logging.basicConfig(filename='log/log.log', filemode='a', encoding='utf-8',
                     format='%(asctime)s - %(levelname)s - %(name)s :  %(message)s',
                     level=logging.DEBUG)
