@@ -1,0 +1,295 @@
+<h1>vip-user-management</h1>
+
+<hr>
+<p>注：此文档使用kali内置的markdown2脚本处理README.md文件而成，虽经过
+一些修改，但是视觉效果与github上显示的README.md文档差别不小。仅供本地
+临时查看。请访问<a href="https://github.com/yunjiao20/vip-user-management">项目地址</a></p>
+<hr>
+
+<p>这是我应我长辈要求，使用python开发的类似超市VIP用户管理的小程序，
+主要功能是管理和检索VIP用户信息</p>
+
+<p>为了使配置尽可能简单，程序使用原生python 3.13编写，没有使用任何第
+三方库。因此，所提供的GUI界面十分简陋。另外，虽然在编写时考虑了兼
+容性，但因为我没有windows电脑，所有的开发和测试在kali Linux和
+Debian Linux中的python 3.13进行。没有在windows中进行过测试。请尽量
+使用高版本python运行此程序</p>
+
+<p>直接克隆源码的话，程序中会包含测试时留下的测试数据。测试后全部删去
+即可</p>
+
+<p>本文档包括以下几个部分
+<br>
+1. <a href="#main-page">程序的主界面（检索、修改、添加、删除）</a>  <br>
+2. <a href="#config-page">程序的配置界面（配置、备份、恢复）</a>    <br>
+3. <a href="#log">日志</a>                                          <br>
+4. <a href="#src">源文件的结构和功能</a>  <br></p>
+
+<h2 id="main-page">程序的主界面（检索、修改、添加、删除）</h2>
+
+<p>在安装了较高版本python3的windows上，双击运行 原文件中的<code>vip用户管理程序.cmd</code>
+或者使用命令<code>python vip用户管理程序.py</code>，即可打开程序主界面</p>
+
+<p><img src="main_page.png" alt="程序主界面" /></p>
+
+<p>主界面分左右两部分，右边这一部分有五个按钮，用于切换左侧界面，不同
+的界面有不同的功能</p>
+
+<p><img src="main_page_sign_right_button.png" alt="程序主界面（右侧按钮界面标红）" /></p>
+
+<p>下面分别介绍这五个界面<br>
+1. <a href="#搜索-界面">搜索</a><br>
+2. <a href="#搜索与修改-界面">搜索与修改</a><br>
+3. <a href="#添加-界面">添加</a><br>
+4. <a href="#移除-界面">移除</a><br>
+5. <a href="#显示所有-界面">显示所有用户</a></p>
+
+<h3 id="搜索-界面">搜索 界面</h3>
+
+<p><img src="search_page.png" alt="搜索界面(打开程序默认界面)" /></p>
+
+<p>搜索界面是进入程序的默认界面，你也可以点击右侧五按钮中的<code>搜索</code>按钮
+来打开它</p>
+
+<p>输入需要检索的项的信息，点击左侧页面的搜索或者回车即可检索信息。你
+可以提供一个或多个信息，所有符合要求的项目都会显示在下面的列表框中。</p>
+
+<h3 id="添加-界面">添加 界面</h3>
+
+<p><img src="insert_page.png" alt="添加界面" /></p>
+
+<p>点击右侧界面五按钮中的<code>添加</code>按钮，切换成添加用户的界面</p>
+
+<p>电话号码（<code>号码</code>）和用户名（<code>姓名</code>）是必填的，<code>添加日期</code>和<code>备注</code>信
+息是选填的。如果你没有提供添加日期，程序会自动设为今日。</p>
+
+<p>提供足够的信息，点击左侧界面右下角的<code>添加</code>按钮（而非右侧五按钮的中
+<code>添加</code>按钮，如下）</p>
+
+<p><img src="insert_page_sign_添加_button.png" alt="添加界面（'添加'按钮标红）" /></p>
+
+<p>如果你提供的信息充足且合法，会弹出弹窗询问，确定后即完成添加</p>
+
+<p>添加完信息后，你可以到<code>显示所有</code>界面中查看添加效果</p>
+
+<h3 id="移除-界面">移除 界面</h3>
+
+<p><img src="delete_page.png" alt="删除界面" /></p>
+
+<p>移除界面用于单个或批量删除信息，提供一个或多个信息，所有符合
+信息的项都将被删除</p>
+
+<p>当你点击左侧页面右下角<code>删除</code>按钮时（而非右侧页面五按钮中的<code>移除</code>
+），程序会检索即将被删除的信息，并弹窗向你展示并询问。确认即
+可删除。如果你没有留存备份的话（请到这里查看如何备份），删除
+往往是不可逆的，请谨慎删除信息</p>
+
+<p>删除后，你可以打开<code>显示所有</code>界面查看删除效果</p>
+
+<h3 id="搜索与修改-界面">搜索与修改 页面</h3>
+
+<p><img src="selete_and_change_page.png" alt="搜索与修改界面" /></p>
+
+<p><code>搜索与修改</code>页面用于修改指定项的信息，待修改的项需要使用该项
+的电话号码指定（因为电话号码是唯一的）。</p>
+
+<p>在<code>待修改项  号码</code>输入框中提供需要修改的项的号码，然后，你可
+以点击此输入框右侧的<code>查看内容</code>按钮，这会检查并检索你输入的电
+话号码，并将检索结果或提示信息显示在此输入框下面的蓝色标签中</p>
+
+<p>在<code>修改为</code>下面的四个输入框中，提供你所需要修改的信息。你没有
+提供的输入框信息，对应的原信息将不会受到更改。你提供了的信息
+，将会覆盖对应的原有信息。</p>
+
+<p>点击左侧页面右下角的<code>修改</code>按钮，确定弹窗后即开始修改</p>
+
+<p>你可以也通过在<code>显示所有</code>页面单击选择一个项，再单击修改按钮，
+这个项的电话号码信息会被快速添加到待修改项电话号码输入框中。</p>
+
+<p>顺便提一句，是否修改电话号码，程序修改信息的行为是不一样的</p>
+
+<h3 id="显示所有-界面">显示所有 界面</h3>
+
+<p><img src="show_all_page.png" alt="显示所有信息的界面" /></p>
+
+<p>此页面会读取当前所有存在的项，并显示在列表框中。你可以在其
+中快速查看当前的信息</p>
+
+<p>此页面提供了一些快捷功能：</p>
+
+<ol>
+<li><p>你可以单击选中列表框中的任意一个项，点击左侧页面下面的
+<code>删除</code>按钮（而非右侧五按键中的删除按钮），可以快捷删除
+单个项。为了避免误操作，你需要确认两个弹窗</p></li>
+<li><p>你可以单击选中列表框中的任意一个项，点击左侧页面最下面
+的<code>修改</code>按钮，程序将跳转到修改页面，并自动将你选中项的
+电话号码覆盖到<code>带修改项  号码</code>输入框中</p></li>
+</ol>
+
+<h2 id="config-page">程序的配置界面（配置、备份、恢复）</h2>
+
+<p><img src="config_and_backup_page.png" alt="配置、备份与恢复的界面" /></p>
+
+<p>因为配置备份恢复等功能的特殊性，配置gui程序将独立于前面的
+主页面和程序运行。</p>
+
+<p>在安装了较高版本python 3的WINDOWS上，双击运行<code>配置与备份.cmd</code>
+，或者在命令行运行<code>python 配置与备份.py</code>，打开此GUI界面</p>
+
+<ol>
+<li><a href="#左侧配置界面">配置</a></li>
+<li><a href="#快速备份">快速备份</a></li>
+<li><a href="#备份">备份</a></li>
+<li><a href="#恢复">恢复</a></li>
+</ol>
+
+<h3 id="左侧配置界面">左侧配置界面</h3>
+
+<p>程序左侧为配置界面，你当然可以在配置文件<code>config.json</code>中直
+接修改配置文件信息，但鉴于用户群体（我的长辈），提供了一
+个专门的界面来审查输入并修改配置文件</p>
+
+<p><img src="config_and_backup_page_sign_left_config_page.png" alt="配置、备份与恢复的界面(左侧配置界面标红)" /></p>
+
+<p>在提供足够的信息之后，点击左侧界面右下角<code>提交</code>，程序便会开
+始审查用户提供的数据，数据合法即将内容写入到配置文件<code>config.json</code>中</p>
+
+<h3 id="快速备份">快速备份</h3>
+
+<p>点击右侧<code>快速备份</code>按钮并确认弹窗后，程序会将当前使用的数
+据库复制到默认数据库备份目录<code>databases_backup/</code>下</p>
+
+<h3 id="备份">备份</h3>
+
+<p>与快速备份按钮不同，备份按钮允许你自己选择备份文件所要放置的
+目录。在你选择一个目录后，程序汇报当前使用的数据库文件复制到
+此目录下</p>
+
+<ul>
+<li><p>值得一提的是，程序拥有自动备份功能。在每月的1日、10日、
+20日，会在<code>databases_backup/</code>目录下创建文件名包含当日日
+期的备份文件。</p></li>
+<li><p>在每天你第一次打开程序时，程序会进行每日备份。每日备份会
+复制当前使用的数据库文件，覆盖<code>databases_backup/daily_backup.sqlite</code>
+这个固定的每日备份文件。当你在使用过程中，因为某些原因导
+致数据库损坏。可以恢复这个每日备份。至于使用期间出现的更
+改，可以查看日志文件<code>log/log.log</code>并尝试按照上面的步骤恢复</p></li>
+</ul>
+
+<h3 id="恢复">恢复</h3>
+
+<p>点击右侧<code>恢复</code>按钮，选择一个备份文件。程序会对此文件进行审查
+，若审查为合法的sqlite VIP用户数据库文件，程序将复制此备份文
+件并覆盖当前数据库文件</p>
+
+<h2 id="log">日志</h2>
+
+<p>程序的日志文件为<code>log/log.log</code>，主要用于纪录用户的添加、删除、
+修改操作，为后面敏感数据的恢复提供帮助</p>
+
+<h2 id="src">源文件的结构和功能</h2>
+
+<p>下面我来介绍一下程序的结构，如果你想要阅读源码，这或许会对你有所
+帮助（虽然程序写得挺屎的）</p>
+
+<ul>
+<li><a href="#src1">vip用户管理程序.py / .cmd / .sh</a></li>
+<li><a href="#src2">配置与备份.py / .cmd /.sh</a></li>
+<li><a href="#src3">databases/</a></li>
+<li><a href="#src4">databases_backup/</a></li>
+<li><a href="#src5">log/</a></li>
+<li><a href="#src6">config.json</a></li>
+<li><a href="#src7">error.py</a></li>
+<li><a href="#src8">port_occupy.py</a></li>
+<li><a href="#src9">backuper.py</a></li>
+<li><a href="#src10">config.py</a></li>
+<li><a href="#src11">sql.py</a></li>
+<li><a href="#src12">data_conversion.py</a></li>
+<li><a href="#src13">gui.py</a></li>
+<li><a href="#src14">gui_backup_and_config.py</a></li>
+</ul>
+
+<h3 id="src1">vip用户管理程序.py / .cmd / .sh</h3>
+
+<p>这三个程序都仅有两三行代码，本质都是运行<a href="#main.py">main.py</a>，只
+是为了帮助用户快速发现程序入口并运行程序。在<strong>.cmd</strong>和<strong>.sh</strong>程
+序无法运行时，应该使用高版本python在命令行手动运行<strong>vip用户管理程序.py</strong></p>
+
+<h3 id="src2">配置与备份.py / .cmd /.sh</h3>
+
+<p>此三个文件与上面的<a href="src1">vip用户管理程序.py / .cmd / .sh</a>
+作用类似，不过这三个文件是用来打开配置 GUI界面 而非 管理界面。
+其本质是运行<a href="src14">gui_backup_and_config.py</a></p>
+
+<h3 id="src3">databases/</h3>
+
+<p>存放默认vip用户数据库文件的目录</p>
+
+<h3 id="src4">databases_backup/</h3>
+
+<p>默认存放数据库备份文件的目录</p>
+
+<h3 id="src5">log/</h3>
+
+<p>存放日志文件<code>log.log</code>的目录</p>
+
+<h3 id="src6">config.json</h3>
+
+<p>存放程序的配置信息，你应该通过<a href="src2">配置与备份界面</a>修改它</p>
+
+<h3 id="src7">error.py</h3>
+
+<p>定义了程序所需的所有自定义错误，程序通过自定义错误向上传递信息</p>
+
+<h3 id="src8">port_occupy.py</h3>
+
+<p>检查端口是否被占用并占用端口，用于保证程序同时仅有一个实例运行</p>
+
+<p>导入时自动自动创建一个守护线程占用端口，0.5秒后检查线程是否
+存活，如果此端口已被占用（线程死亡），则提起异常error.PortIsOccupied。</p>
+
+<p>导入即运行</p>
+
+<h3 id="src9">backuper.py</h3>
+
+<p>实现备份与恢复相关的功能，包括备份、恢复、每日备份、每月1, 10, 
+20号备份</p>
+
+<h3 id="src10">config.py</h3>
+
+<p>检查配置文件<code>config.json</code>中的数据合法性，并从中获取配置信息。其
+他模块通过访问字典<code>config.project_config</code>获取配置信息。导入即运
+行</p>
+
+<h3 id="src11">sql.py</h3>
+
+<p>实现了数据库有关功能并提供了方便的接口，管理界面<a href="#src13">gui.py</a>
+依赖其管理数据库</p>
+
+<p>因为在程序设计初期计划并发使用，所以在里面写了一个简陋的连
+接池。不过最终使用<a href="#src8">port_occupy.py</a>限制了同
+时只允许一个程序实例运行，并没有起到应有的作用</p>
+
+<p>提供了<code>sql.get_all_users_msg()</code>、<code>sql.select()</code>、<code>sql.insert()</code>、
+<code>sql.delete()</code>、<code>sql.update()</code>接口，给用户的提示信息通过
+<a href="#src7">error.py</a>中的自定义错误向<a href="#src13">gui.py</a>
+传递</p>
+
+<h3 id="src12">data_conversion.py</h3>
+
+<p>数据处理模块，主要用于<a href="#src13">gui.py</a>将输入框用户的输入处
+理成合法的信息，提示信息由自定义错误向<a href="#src13">gui.py</a>传递。</p>
+
+<p>同时，实现其他有关数据处理的行为</p>
+
+<h3 id="src13">gui.py</h3>
+
+<p>程序中最繁冗的模块，使用tkinter实现了vip用户管理的GUI界面，
+导入即运行</p>
+
+<h3 id="src14">gui_backup_and_config.py</h3>
+
+<p>使用tkinter实现了用于配置、备份、恢复的GUI界面，没有导入主
+要模块，尽可能独立运行。</p>
+
+<p>导入即运行</p>
