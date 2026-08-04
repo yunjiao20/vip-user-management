@@ -234,6 +234,7 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 - [sql.py](#sqlpy)
 - [data_conversion.py](#data_conversionpy)
 - [gui.py](#guipy)
+- [main.py](#mainpy)
 - [gui_backup_and_config.py](#gui_backup_and_configpy)
 
 
@@ -243,7 +244,7 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 这三个程序都仅有两三行代码，本质都是运行[main.py](#mainpy)，只
 是为了帮助用户快速发现程序入口并运行程序。在**.cmd**和**.sh**程
 序无法运行时，应该使用高版本python在命令行手动运行**vip用户管理程序.py**
-
+  
 
 ### 配置与备份.py / .cmd / .sh
 
@@ -254,32 +255,33 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
   
   
   
+  
 ### databases/
 
 存放默认vip用户数据库文件的目录
-
+  
 
 ### databases_backup/
 
 默认存放数据库备份文件的目录
-
+  
 
 ### log/
 
 存放日志文件`log.log`的目录
-
+  
 
 ### config.json
 
 存放程序的配置信息，你应该通过[配置与备份界面](#配置与备份py--cmd--sh)修改它
-
+  
   
   
   
 ### error.py
 
 定义了程序所需的所有自定义错误，程序通过自定义错误向上传递信息
-
+  
 
 ### port_occupy.py
 
@@ -289,20 +291,20 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 存活，如果此端口已被占用（线程死亡），则提起异常error.PortIsOccupied。
   
 导入即运行
-
+  
 
 ### backuper.py
 
 实现备份与恢复相关的功能，包括备份、恢复、每日备份、每月1, 10, 
 20号备份
-
+  
 
 ### config.py
 
 检查配置文件`config.json`中的数据合法性，并从中获取配置信息。其
 他模块通过访问字典`config.project_config`获取配置信息。导入即运
 行
-
+  
 
 ### sql.py
 
@@ -317,7 +319,7 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 `sql.delete()`、`sql.update()`接口，给用户的提示信息通过
 [error.py](#errorpy)中的自定义错误向[gui.py](#guipy)
 传递
-
+  
 
 ### data_conversion.py
 
@@ -325,17 +327,22 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 理成合法的信息，提示信息由自定义错误向[gui.py](#guipy)传递。
   
 同时，实现其他有关数据处理的行为
-
+  
 
 ### gui.py
 
 程序中最繁冗的模块，使用tkinter实现了vip用户管理的GUI界面，
 导入即运行
+  
 
+### main.py
+
+整合封装各个模块，以成为管理界面的主程序
+  
 
 ### gui_backup_and_config.py
 
 使用tkinter实现了用于配置、备份、恢复的GUI界面，没有导入主
-要模块，尽可能独立运行。
+要模块，尽可能独立运行。自身是配置界面的主程序
   
 导入即运行
