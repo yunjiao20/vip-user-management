@@ -219,28 +219,28 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 下面我来介绍一下程序的结构，如果你想要阅读源码，这或许会对你有所
 帮助（虽然程序写得挺屎的）
 
-- [vip用户管理程序.py / .cmd / .sh]()
-- [配置与备份.py / .cmd /.sh]()
-  
-- [databases/]()
-- [databases_backup/]()
-- [log/]()
-- [config.json]()
-  
-- [error.py]()
-- [port_occupy.py]()
-- [backuper.py]()
-- [config.py]()
-- [sql.py]()
-- [data_conversion.py]()
-- [gui.py]()
-- [gui_backup_and_config.py]()
+- [vip用户管理程序.py / .cmd / .sh](#vip用户管理程序py--cmd--sh)
+- [配置与备份.py / .cmd /.sh](#配置与备份py--cmd--sh)
+-  
+- [databases/](#databases)
+- [databases_backup/](#databases_backup)
+- [log/](#log)
+- [config.json](#configjson)
+-  
+- [error.py](#errorpy)
+- [port_occupy.py](#port_occupy)
+- [backuper.py](#backuperpy)
+- [config.py](#configpy)
+- [sql.py](#sqlpy)
+- [data_conversion.py](#data_conversionpy)
+- [gui.py](#guipy)
+- [gui_backup_and_config.py](#gui_backup_and_configpy)
 
 
 
 ### vip用户管理程序.py / .cmd / .sh
 
-这三个程序都仅有两三行代码，本质都是运行[main.py](#main.py)，只
+这三个程序都仅有两三行代码，本质都是运行[main.py](#mainpy)，只
 是为了帮助用户快速发现程序入口并运行程序。在**.cmd**和**.sh**程
 序无法运行时，应该使用高版本python在命令行手动运行**vip用户管理程序.py**
 
@@ -249,7 +249,7 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 
 此三个文件与上面的[vip用户管理程序.py / .cmd / .sh]()
 作用类似，不过这三个文件是用来打开配置 GUI界面 而非 管理界面。
-其本质是运行[gui_backup_and_config.py](#gui_backup_and_config.py)
+其本质是运行[gui_backup_and_config.py](#gui_backup_and_configpy)
 
   
   
@@ -271,7 +271,7 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 
 ### config.json
 
-存放程序的配置信息，你应该通过[配置与备份界面]()修改它
+存放程序的配置信息，你应该通过[配置与备份界面](#配置与备份py--cmd--sh)修改它
 
   
   
@@ -306,23 +306,23 @@ Debian Linux中的python 3.13进行。没有在windows中进行过测试。请�
 
 ### sql.py
 
-实现了数据库有关功能并提供了方便的接口，管理界面[gui.py](#gui.py)
+实现了数据库有关功能并提供了方便的接口，管理界面[gui.py](#guipy)
 依赖其管理数据库
   
 因为在程序设计初期计划并发使用，所以在里面写了一个简陋的连
-接池。不过最终使用[port_occupy.py](#port_occupy.py)限制了同
+接池。不过最终使用[port_occupy.py](#port_occupypy)限制了同
 时只允许一个程序实例运行，并没有起到应有的作用
   
 提供了`sql.get_all_users_msg()`、`sql.select()`、`sql.insert()`、
 `sql.delete()`、`sql.update()`接口，给用户的提示信息通过
-[error.py](#error.py)中的自定义错误向[gui.py](#gui.py)
+[error.py](#errorpy)中的自定义错误向[gui.py](#guipy)
 传递
 
 
 ### data_conversion.py
 
-数据处理模块，主要用于[gui.py](#gui.py)将输入框用户的输入处
-理成合法的信息，提示信息由自定义错误向[gui.py](#gui.py)传递。
+数据处理模块，主要用于[gui.py](#guipy)将输入框用户的输入处
+理成合法的信息，提示信息由自定义错误向[gui.py](#guipy)传递。
   
 同时，实现其他有关数据处理的行为
 
